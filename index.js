@@ -6,10 +6,15 @@ const cors = require('cors');
 
 const app = express();
 const port = 5000;
-const secretKey = 'yourSecretKey';
+const { MONGO_URI, JWT_SECRET: secretKey } = process.env;
+
+if (!MONGO_URI || !secretKey) {
+    console.error('MONGO_URI and JWT_SECRET must be set (see .env.example)');
+    process.exit(1);
+}
 
 
-mongoose.connect('mongodb+srv://bolu:bolu123@imq.10yj3f7.mongodb.net/test', { useNewUrlParser: true, useUnifiedTopology: true });
+mongoose.connect(MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true });
 const db = mongoose.connection;
 db.on('error', console.error.bind(console, 'connection error:'));
 db.once('open', () => {
